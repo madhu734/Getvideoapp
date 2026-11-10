@@ -1,0 +1,24 @@
+<resources>
+    <string name="app_name">Get Video</string>
+    <string name="app_subtitle">Studio-grade video &amp; audio extractor</string>
+    <string name="mode_video">Video</string>
+    <string name="mode_audio">Audio</string>
+    <string name="url_input_hint">Paste YouTube, Facebook, Instagram or TikTok link…</string>
+    <string name="btn_paste">Paste</string>
+    <string name="btn_analyze">Analyze</string>
+    <string name="btn_clear_url">Clear link</string>
+    <string name="badge_unsupported">Unsupported link</string>
+    <string name="processing_kinetic">wait, processing...</string>
+    <string name="stage_analyzing">Analyzing link &amp; reading available streams...</string>
+    <string name="stage_connecting">Connecting to upstream server...</string>
+    <string name="error_empty_url">Paste a link first.</string>
+    <string name="error_unsupported_url">Unsupported link. Paste a YouTube, YT Music, Facebook, Instagram or TikTok URL.</string>
+    <string name="error_empty_clipboard">Your clipboard is empty. Copy a link first.</string>
+    <string name="error_network">Cannot reach the server. Check your connection and try again.</string>
+    <string name="error_generic">Something went wrong. Please try again.</string>
+    <string name="notice_download_started">Your download has started. Check your downloads folder.</string>
+    <string name="size_na">Size n/a</string>
+    <string name="supported_platforms_label">SUPPORTED PLATFORMS</string>
+    <string name="available_streams_header">AVAILABLE STREAMS</string>
+    <string name="share_tip_text">Tip: Share any video directly from YouTube, Facebook, Instagram, or TikTok and select Get Video for instant extraction.</string>
+</resources>

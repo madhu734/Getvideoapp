@@ -1,0 +1,6 @@
+{
+  "summary":  "Implementation plan for the Get Video native Android application built with Kotlin and Jetpack Compose, integrating with https://download.tmadhu.me for video and audio analysis, stream preparation, live status polling, share intent handling, and native DownloadManager file saving.",
+  "updatedAt":  "2026-11-01T17:26:02.798994284Z",
+  "requestFeedback":  true,
+  "userFacing":  true
+}

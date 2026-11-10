@@ -1,0 +1,6 @@
+{
+  "name": "Get Video",
+  "description": "Fast native media downloader for YouTube, YT Music, Facebook, Instagram, and TikTok with direct share and stream selection.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
