@@ -37,6 +37,14 @@ import retrofit2.Response
 class ExampleRobolectricTest {
 
   @Test
+  fun generatedAdaptersReadApiPayloads() {
+    val moshi = com.example.network.ApiClient.moshi
+    val response = moshi.adapter(PrepareResponse::class.java).fromJson("""{"job_id":"example"}""")
+    assertEquals("example", response?.jobId)
+    assertTrue(moshi.adapter(AnalyzeRequest::class.java).toJson(AnalyzeRequest("demo")).contains("video"))
+  }
+
+  @Test
   fun `read string from context matches Get Video`() {
     val context = ApplicationProvider.getApplicationContext<Context>()
     val appName = context.getString(R.string.app_name)
@@ -135,6 +143,11 @@ class ExampleRobolectricTest {
       assertEquals("job_abc123", enqueuedJobId)
       assertEquals("Test Track.m4a", enqueuedFilename)
       assertTrue(vm.uiState.value.isNoticeSuccess)
+      vm.onUrlChanged("invalid")
+      assertNull(vm.uiState.value.analysisResult)
+      assertNull(vm.uiState.value.noticeMessage)
+      vm.clearUrl()
+      assertNull(vm.uiState.value.analysisResult)
     } finally {
       Dispatchers.resetMain()
     }

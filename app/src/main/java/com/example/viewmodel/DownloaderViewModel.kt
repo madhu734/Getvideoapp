@@ -14,6 +14,8 @@ import com.example.model.StreamOption
 import com.example.network.ApiClient
 import com.example.network.ApiHttpException
 import com.example.network.ApunApiService
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -53,6 +55,7 @@ class DownloaderViewModel(
    * automatically triggers link analysis.
    */
   fun onUrlChanged(newText: String, autoAnalyzeOnPaste: Boolean = false) {
+    if (_uiState.value.isBusy) return
     val previousText = _uiState.value.urlInput
     val platform = PlatformDetector.detectPlatform(newText)
     val errorForUnsupported = if (platform == PlatformInfo.UNSUPPORTED && newText.trim().length > 4) {
@@ -64,6 +67,9 @@ class DownloaderViewModel(
     _uiState.update { state ->
       state.copy(
         urlInput = newText,
+        analysisResult = state.analysisResult.takeIf { previousText.trim() == newText.trim() },
+        noticeMessage = null,
+        isNoticeSuccess = false,
         detectedPlatform = platform,
         errorMessage = errorForUnsupported,
       )
@@ -88,6 +94,7 @@ class DownloaderViewModel(
     _uiState.update { state ->
       state.copy(
         urlInput = "",
+        analysisResult = null,
         detectedPlatform = null,
         errorMessage = null,
         noticeMessage = null,
@@ -113,6 +120,11 @@ class DownloaderViewModel(
     _uiState.update { state ->
       state.copy(
         urlInput = extractedUrl,
+        analysisResult = null,
+        processingStage = "",
+        processingProgress = null,
+        activeOptionId = null,
+        isNoticeSuccess = false,
         detectedPlatform = platform,
       )
     }
@@ -131,6 +143,11 @@ class DownloaderViewModel(
     _uiState.update { state ->
       state.copy(
         urlInput = extractedUrl,
+        analysisResult = null,
+        processingStage = "",
+        processingProgress = null,
+        activeOptionId = null,
+        isNoticeSuccess = false,
         detectedPlatform = platform,
         isBusy = false,
         errorMessage = null,
@@ -218,10 +235,12 @@ class DownloaderViewModel(
             errorMessage = null,
           )
         }
+      } catch (cancelled: CancellationException) {
+        throw cancelled
       } catch (err: Exception) {
-        showError(ApiClient.mapThrowableToUserMessage(err))
+        if (isActive) showError(ApiClient.mapThrowableToUserMessage(err))
       } finally {
-        _uiState.update { state ->
+        if (isActive) _uiState.update { state ->
           state.copy(
             isBusy = false,
             processingStage = "",
@@ -270,10 +289,12 @@ class DownloaderViewModel(
           ?: throw ApiHttpException(500, "Something went wrong. Please try again.")
 
         pollJobUntilReady(jobId = jobId, titleFallback = analysis.title)
+      } catch (cancelled: CancellationException) {
+        throw cancelled
       } catch (err: Exception) {
-        showError(ApiClient.mapThrowableToUserMessage(err))
+        if (isActive) showError(ApiClient.mapThrowableToUserMessage(err))
       } finally {
-        _uiState.update { state ->
+        if (isActive) _uiState.update { state ->
           state.copy(
             isBusy = false,
             activeOptionId = null,
@@ -297,6 +318,8 @@ class DownloaderViewModel(
           ?: throw ApiHttpException(500, "Something went wrong. Please try again.")
         failures = 0
         body
+      } catch (cancelled: CancellationException) {
+        throw cancelled
       } catch (err: Exception) {
         // Non-200 HTTP errors from the server (such as 404 expired job) should still respect retry or fail
         if (err is ApiHttpException && err.code in listOf(400, 403, 404, 422)) {
