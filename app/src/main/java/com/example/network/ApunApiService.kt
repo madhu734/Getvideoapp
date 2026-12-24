@@ -6,7 +6,6 @@ import com.example.model.JobStatusResponse
 import com.example.model.PrepareRequest
 import com.example.model.PrepareResponse
 import com.squareup.moshi.Moshi
-import com.squareup.moshi.kotlin.reflect.KotlinJsonAdapterFactory
 import java.io.IOException
 import java.util.concurrent.TimeUnit
 import okhttp3.OkHttpClient
@@ -39,7 +38,6 @@ object ApiClient {
   const val BASE_URL = "https://download.tmadhu.me"
 
   val moshi: Moshi = Moshi.Builder()
-    .addLast(KotlinJsonAdapterFactory())
     .build()
 
   // Minimum 90-second timeout as strictly required for /api/analyze
